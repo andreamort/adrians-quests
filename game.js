@@ -350,9 +350,16 @@ let adPack = null; const adPackP = fetch('audio/adrian_pack.json').then(r => r.o
 // new narrator lines (race, snowman, sentences, art room) ship as a second bundle
 const VO2_KEYS = new Set('nt_do nt_fa nt_fas nt_la nt_mi nt_re nt_si nt_sol sp_fa4 sp_fasharp sp_real sp_thumbs sp_thumbsback sp_which sp_yes4 gp_adrian gp_crowd gp_final gp_kapu gp_lead gp_max gp_passed gp_ready gp_second gp_tap gp_welcome gp_win q_snowday sd_beat sd_brush sd_carclean sd_champ sd_close sd_gold sd_ice sd_r1 sd_r2 sd_r3 sd_record sd_shovel sd_steer sd_tato sd_toss sd_turbo sd_watch q2_sopilka n2_sopholes n2_soplisten n2_soptry n2_sopsong n2_sopdone c_blue c_brown c_green c_orange c_pink c_purple c_red c_yellow n2_arms n2_dress n2_face n2_roll n2_snowdone n2_stack n_lap n_mixdone n_mixgray n_mixgreen n_mixorange n_mixpink n_mixpurple n_paint n_paintdone n_pedal n_racewin n_rdbuild n_rdwhich n_ready n_yesgray n_yesgreen n_yesorange n_yespink n_yespurple q2_snowman q_mix q_paint q_race s1 s10 s11 s12 s2 s3 s4 s5 s6 s7 s8 s9'.split(' '));
 const VO3_KEYS = new Set('an_done an_goal1 an_goal2 an_greet an_hi an_higher an_kick an_save an_swing an_swingdone ed_al ed_de ed_done ed_find ed_fr ed_gr ed_greet ed_hi ed_it ed_no ed_ua ed_us ed_xk ed_yes1 ed_yes2 g_blackhelp g_bravo g_bye g_fingers g_found g_hi g_pianist g_reading g_song g_tryagain l_a l_b l_d l_h l_k l_m l_p l_r l_s l_ya l_zh lu_butter lu_cut lu_done lu_fork lu_glass lu_greet lu_hi lu_knife lu_nuts lu_oven lu_plate lu_sheet lu_spoon lu_syrup lu_table lu_tabledone lu_yes1 lu_yes2 n3_abc n3_bak1 n3_bak2 n3_bak3 n3_bak4 n3_bak5 n3_bak6 n3_kick n3_mem n3_paint n3_swing n3_table n3_welcome ok_c_blue ok_c_brown ok_c_green ok_c_orange ok_c_pink ok_c_red ok_c_yellow ok_done ok_find ok_greet ok_hi ok_night ok_no ok_p_done ok_p_door ok_p_flower ok_p_grass ok_p_leaves ok_p_roof ok_p_sky ok_p_sun ok_p_trunk ok_p_wrong ok_paint ok_yes1 ok_yes2 ok_yes3 pn_find_a pn_find_b pn_find_c pn_find_d pn_find_e pn_find_f pn_find_g pn_free pn_higher pn_is_a pn_is_b pn_is_c pn_is_d pn_is_e pn_is_f pn_is_g pn_keys pn_lines pn_listen pn_lower pn_middlec pn_pick pn_read pn_song pn_spaces q3_abc q3_bak q3_flags q3_paint q3_soccer q3_swing q3_table'.split(' '));
-let vo2P = null, vo3P = null;
+const VO4_KEYS = new Set('an_phi an_pdig an_pdeep an_papple an_pcherry an_ppear an_pno an_psoil an_pwater an_pgrow1 an_pgrow2 an_pnext an_pdone q3_plant n3_pdig n3_ppick n3_pfill n3_pwater'.split(' '));
+let vo2P = null, vo3P = null, vo4P = null;
 function loadBuf(url) {
   const pk = url.startsWith('audio/vo/') && url.slice(9).split('.')[0];
+  if (pk && VO4_KEYS.has(pk) && !bufCache.has(url)) {
+    vo4P = vo4P || fetch('audio/vo_pack4.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const p = vo4P.then(j => { const bin = atob(j[pk] || ''), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; })
+      .then(b => new Promise((res, rej) => ac().decodeAudioData(b, res, rej))).catch(() => null);
+    bufCache.set(url, p); while (bufCache.size > BUF_MAX) bufCache.delete(bufCache.keys().next().value); return p;
+  }
   if (pk && (VO2_KEYS.has(pk) || VO3_KEYS.has(pk)) && !bufCache.has(url)) {
     const in3 = VO3_KEYS.has(pk);
     if (in3) vo3P = vo3P || fetch('audio/vo_pack3.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
@@ -902,6 +909,22 @@ function soccerGoal3D(z, x, y) {
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), mat(0xffffff, 0.5)); ball.position.copy(W(x - 5, y + 1, 0.11)); ball.castShadow = true; z.group.add(ball);
   z.obstacles.push([(x - 0.3) * FT, (y - w - 0.3) * FT, (x + 2.6) * FT, (y + w + 0.3) * FT]);
 }
+// level 3: the garden bed where Adrian and Dido plant; three little fruit trees stand there once the quest is done
+function orchard3D(z, grown) {
+  if (z.orchard) z.group.remove(z.orchard);
+  const g = new THREE.Group(), XS = [10, 14, 18], Y = 26, soilM = mat(0x6b4028, 0.95); z.orchard = g;
+  g.add(boxF(7.6, Y - 1.7, 20.4, Y + 1.7, 0.05, 0x6b4028, 0, 0.95));
+  XS.forEach((x, i) => {
+    const t = new THREE.Group(); t.position.copy(W(x, Y)); g.add(t);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 10), soilM); m.scale.y = 0.4; m.position.y = 0.05; t.add(m);
+    if (!grown) return;
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.07, 0.8, 8), mat(0x8a5a30)); tr.position.y = 0.45; t.add(tr);
+    [[0, 1.12, 0, 0.4], [0.2, 0.98, 0.08, 0.27], [-0.2, 1.0, -0.06, 0.28]].forEach(([dx, dy, dz, r]) => { const c = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(season() === 1 ? 0x5f8f5a : 0x4fae4a)); c.position.set(dx, dy, dz); t.add(c); });
+    const fm = mat([0xe02b2b, 0xc0102e, 0xe2d23c][i], 0.4);
+    for (let k = 0; k < 9; k++) { const a = k * 2.4, u = 0.25 + (k % 3) * 0.3, f = new THREE.Mesh(new THREE.SphereGeometry(i === 1 ? 0.045 : 0.06, 10, 8), fm); f.position.set(Math.cos(a) * 0.4 * Math.sin(u + 0.9), 1.12 + Math.cos(u + 0.9) * 0.4, Math.sin(a) * 0.4 * Math.sin(u + 0.9)); t.add(f); }
+  });
+  shadowy(g); z.group.add(g);
+}
 function buildBackyard() {
   const z = newZone('backyard', [2, 2, 68, 44]);
   floorRect(z, -40, -40, 110, 90, groundColor(), null, -0.01);
@@ -925,7 +948,7 @@ function buildBackyard() {
   spot(z, 'spruce', 25, 25.5);
   sprinkle(z, 6, 6, 64, 34, season() === 2 ? 60 : 80);
   spot(z, 'exercise', 28, 28); spot(z, 'swing', 18, 18); spot(z, 'snowman', 36, 26);
-  if (S.level >= 3) { swingSet3D(z, 44, 9); soccerGoal3D(z, 58, 26); spot(z, 'swing3', 44, 14.2); }
+  if (S.level >= 3) { swingSet3D(z, 44, 9); soccerGoal3D(z, 58, 26); spot(z, 'swing3', 44, 14.2); orchard3D(z, S.done.includes('plant')); spot(z, 'plant3', 14, 29.6); }
   if (season() === 1 && S.done.includes('snowman')) snowman3D(z, 36, 23.5);
   portal(z, 39.5, 43.4, 'floor1', [39.3, 3.4], '🏠', 'Inside');
   return z;
@@ -1234,6 +1257,7 @@ function questsL3() {
     { id: 'soccer', icon: '⚽', t: 'Soccer with Grandpa Andrii', who: 'andrii', vo: 'q3_soccer', r: 'star', steps: [{ npc: 'andrii', mini: 'soccer' }] },
     { id: 'flags3', icon: '🚩', t: 'Flag memory with Grandpa Edi', who: 'edi', vo: 'q3_flags', r: 'star', steps: [{ npc: 'edi', mini: 'flagmem' }] },
     { id: 'swing', icon: '🌳', t: "Try Grandpa's new swing", who: 'andrii', vo: 'q3_swing', r: 'heart', steps: [{ zone: 'backyard', at: 'swing3', mini: 'swing' }] },
+    { id: 'plant', icon: '🌱', t: 'Plant trees with Grandpa Andrii', who: 'andrii', vo: 'q3_plant', r: 'star', steps: [{ zone: 'backyard', at: 'plant3', mini: 'plant' }] },
     { id: 'cat', icon: '🐱', t: 'Feed Vincent', vo: 'q_cat', r: 'heart', steps: [{ zone: 'floor1', at: 'catfood', pick: '🐟', say: 'Got the cat food!', vo: 'n_food' }, { npc: 'vincent', give: true, say: 'Meow! Thank you!', sfx: 'meow' }] },
     { id: 'plants', icon: '🪴', t: "Water Mama's plants", vo: 'q2_plants', r: 'heart', steps: [{ zone: 'floor1', at: 'plants', mini: 'water' }] },
     { id: 'tetris', icon: '🧸', t: 'Tidy the playroom', vo: 'q2_tetris', r: 'star', steps: [{ zone: 'floor1', at: 'toys', mini: 'tetris' }] },
@@ -1292,7 +1316,7 @@ function refreshMarkers() {
 const REW = { star: '⭐', heart: '❤️', ice: '🍦' };
 const REW_IMG = { star: 'ui_star', heart: 'ui_heart', ice: 'ui_ice', thumb: 'ui_thumb' };
 const SEASON_IMG = ['i_leaf', 'i_snow', 'sunflower'];
-const Q_IMG = { sopilka: 'note', snowman: 'snowman', piano: 'i_piano', trash: 'i_trash', cat: 'i_catfood', ethan: 'i_bottle', vacuum: 'vacuum', laundry: 'basket_c', homework: 'i_homework', ukr: 'i_ukr', reading: 'i_books', vplay: 'i_yarn', peek: 'i_peek', move: 'i_rope', bike: 'i_bike', cook: 'pancakes', dinner: 'i_dinner', dishes: 'sponge', bed: 'i_moon', flags: 'hello', recycle: 'bin_blue', calm: 'pacifier', window: 'snowman', socks: 'sock7', alb: 'hello', tetris: 'robot', snake: 'fishtreat', plants: 'flower_ok', xmas: 'topstar', stack: 'plate', abc: 'i_books', paint3: 'sunflower', bak: 'l3_baklava', soccer: 'l3_ball', swing: 'l3_adrswing', table: 'l3_fork' };
+const Q_IMG = { sopilka: 'note', snowman: 'snowman', piano: 'i_piano', trash: 'i_trash', cat: 'i_catfood', ethan: 'i_bottle', vacuum: 'vacuum', laundry: 'basket_c', homework: 'i_homework', ukr: 'i_ukr', reading: 'i_books', vplay: 'i_yarn', peek: 'i_peek', move: 'i_rope', bike: 'i_bike', cook: 'pancakes', dinner: 'i_dinner', dishes: 'sponge', bed: 'i_moon', flags: 'hello', recycle: 'bin_blue', calm: 'pacifier', window: 'snowman', socks: 'sock7', alb: 'hello', tetris: 'robot', snake: 'fishtreat', plants: 'flower_ok', xmas: 'topstar', stack: 'plate', abc: 'i_books', paint3: 'sunflower', bak: 'l3_baklava', soccer: 'l3_ball', swing: 'l3_adrswing', plant: 'l3_tree_apple', table: 'l3_fork' };
 const WHO_FACE = { mama: 'mama', giorgio: 'giorgio', sofiya: 'sofiya', dad: 'dad', oksana: 'oksana', andrii: 'andrii', luli: 'luli', edi: 'edi' };
 function qIcon(q) { if (q.id === 'flags3') { const i = new Image(); i.src = FLAG('al'); i.alt = ''; i.draggable = false; i.className = 'qflag'; return i; } const k = q.id === 'yard' ? (season() === 1 ? 'sd_cup' : season() === 0 ? 'leaf1' : 'sunflower') : q.id === 'cook' && S.level >= 2 ? 'varenyky' : Q_IMG[q.id]; if (!k) return document.createTextNode(q.icon); const i = new Image(); i.src = SPR(k); i.alt = ''; i.draggable = false; return i; }
 function rwIcon(r) { const i = new Image(); i.src = `art/spr/${REW_IMG[r] || 'ui_star'}.webp`; i.alt = ''; return i; }
@@ -1555,6 +1579,7 @@ function nextStep(q) {
   if (qstate[q.id] >= q.steps.length) {
     if (!S.done.includes(q.id)) S.done.push(q.id);
     if (q.id === 'snowman' && zones.backyard && !zones.backyard.snowman) zones.backyard.snowman = snowman3D(zones.backyard, 36, 23.5);
+    if (q.id === 'plant' && zones.backyard) orchard3D(zones.backyard, true);
     if (q.r !== 'ice') reward(q.r);
     activeQ = null; save(); bedtimeMama();
     const nxt = QUESTS.find(o => questAvailable(o));
@@ -2036,7 +2061,8 @@ function miniMoves() {
    chunky glossy UI, family presenters, real sprite art instead of emoji.
    ===================================================================== */
 // Level 2 art ships as one bundle (sprites, scene art, flags) to stay under the host's file limit
-let L2P = null; const L2P_P = fetch('art/l2pack.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => (L2P = j || { spr: {}, mini: {}, flag: {} }));
+// the tree-planting game's art ships as a small extra bundle, merged into the main one
+let L2P = null; const L2P_P = Promise.all(['art/l2pack.json', 'art/l3plant.json'].map(u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null))).then(([j, k]) => { L2P = j || { spr: {}, mini: {}, flag: {} }; if (k) { Object.assign(L2P.spr, k.spr || {}); Object.assign(L2P.mini, k.mini || {}); } return L2P; });
 const SPR = n => (L2P && L2P.spr[n]) || `art/spr/${n}.webp`;
 const MINI = n => (L2P && season() === 1 && L2P.mini[n + '_w']) || (L2P && L2P.mini[n]) || `art/mini/${n}.jpg`;
 const FLAG = c => (L2P && L2P.flag[c]) || `art/flags/${c}.svg`;
@@ -4103,6 +4129,12 @@ const L3TXT = {
   an_save: ['Ха! Дідо зловив! Ще раз!', 'Ha! Grandpa caught it! Again!'], an_done: ['Ти фест футболіст!', "You're a great footballer!"],
   an_swing: ['Гойдалка готова! Сідай, дідо тебе погойдає!', 'The swing is ready! Sit down, Grandpa will push you!'], an_higher: ['Вище! Ще вище!', 'Higher! Even higher!'],
   an_swingdone: ['Йой, як високо! Файно!', 'Oh, so high! Lovely!'], an_greet: ['Сервус, козаче!', 'Hello, little Cossack!'],
+  an_phi: ['Ходи сюди, внучку! Нині садимо деревця. Будемо мати свій садок!', "Come here, grandson! Today we're planting little trees. We'll have our own orchard!"],
+  an_pdig: ['Бери рискаль і копай ямку!', 'Grab the spade and dig a hole!'], an_pdeep: ['Ще трошки, глибше!', 'A little more, deeper!'], an_pnext: ['Тепер наступна ямка. Копай!', 'Now the next hole. Dig!'],
+  an_papple: ['Подай дідові яблуньку!', 'Hand Grandpa the apple tree!'], an_pcherry: ['Подай дідові вишеньку!', 'Hand Grandpa the cherry tree!'], an_ppear: ['Подай дідові грушку!', 'Hand Grandpa the pear tree!'],
+  an_pno: ['Ні-ні, то не то деревце. Послухай ще раз.', "No, no, that's not the right tree. Listen again."], an_psoil: ['Файно! Тепер засип ямку землею.', 'Lovely! Now fill the hole with soil.'],
+  an_pwater: ['А тепер підлий водичкою.', 'And now give it some water.'], an_pgrow1: ['Ади, як росте!', 'Look how it grows!'], an_pgrow2: ['Йой, яке файне деревце!', 'Oh, what a lovely little tree!'],
+  an_pdone: ['Маємо свій садок! Фест робота, внучку. Дідо такий гордий!', 'We have our own orchard! Great work, grandson. Grandpa is so proud!'],
   lu_hi: ['Eja, zemra e gjyshes! Sot bëjmë bakllava bashkë.', "Come, Grandma's heart! Today we make baklava together."],
   lu_butter: ['Lyeje tavën me gjalpë.', 'Brush the pan with butter.'], lu_sheet: ['Vendos petën.', 'Lay down a pastry sheet.'], lu_nuts: ['Tani hidh arrat.', 'Now sprinkle the walnuts.'],
   lu_cut: ['Tani e presim në romba.', 'Now we cut it into diamonds.'], lu_oven: ['Në furrë!', 'Into the oven!'], lu_syrup: ['Hidh sherbetin, ngadalë.', 'Pour the syrup, slowly.'],
@@ -4421,6 +4453,162 @@ function stSwing() {
   });
 }
 
+/* ---------- 🌱 Dido Andrii: plant three fruit trees (dig, hand him the tree he names, fill the hole, water) ---------- */
+const PLANT_KINDS = { apple: ['an_papple', 'Яблунька', 'apple tree', '🍎'], cherry: ['an_pcherry', 'Вишенька', 'cherry tree', '🍒'], pear: ['an_ppear', 'Грушка', 'pear tree', '🍐'] };
+function stPlant() {
+  const s = stage({ title: 'Plant trees with Grandpa Andrii', icon: 'l3_tree_apple', accent: '#3d9a3f', accent2: '#256a2a', bg: 'l3_garden', steps: 3 });
+  const o = l3Scene(s, 'l3_garden', 'andrii'); const g = o.g;
+  o.focus = { x: 712, y: 430, w: 980, h: 660 }; o.refit();
+  const SY = 592, XS = [430, 650, 870], DIG = 4, FILL = 3, WATER = 4, DIDO_X = 1092, SAP_H = 244;
+  const KINDS = ['apple', 'cherry', 'pear'], order = shuffle(KINDS);
+  const T = XS.map((x, i) => ({ x, kind: order[i], dig: 0, fill: 0, water: 0, sap: 0, sc: 1, grown: 0, pop: 0, hole: 0, mound: 0, pile: 0 }));
+  let alive = true, raf = 0, cur = 0, phase = 'intro', tries = 0, cards = [], cardIn = 0, fly = null, parts = [], drops = [], dido = 0;
+  const adr = { x: XS[0], dig: 0 }, can = { tilt: 0, show: 0 };
+  s.stop = () => { alive = false; cancelAnimationFrame(raf); o.ro.disconnect(); };
+  const score = mk('div', 'sd-score l3-goals', o.hud); score.appendChild(sImg('l3_tree_apple')); const scT = mk('b', '', score, '0 / 3');
+  // on short screens (a phone held sideways) the speech bubble would sit on the holes, so it steps aside once the line is said
+  const tkEl = o.hud.querySelector('.l3-talk'); let talkN = 0;
+  const talk = k => { dido = 1; const n = ++talkN, t0 = performance.now(), p = o.talk(k); p.then(() => s.later(() => { if (n === talkN && tkEl && o.scene.clientHeight < 520) tkEl.classList.remove('show'); }, Math.max(900, 2600 - (performance.now() - t0)))); return p; };
+  // a line that always gets a moment on screen, even with the sound off
+  const tell = k => Promise.all([talk(k), new Promise(r => s.later(r, 900))]);
+  const dirt = (x, y, n, vx0, vx1, up) => { for (let i = 0; i < n; i++) parts.push({ x: x + rnd(-24, 24), y, vx: rnd(vx0, vx1), vy: -rnd(up * 0.5, up), t: 1, r: rnd(5, 10), c: pick(['#7b4a2d', '#5e3620', '#8d5a36']) }); };
+  const sparkle = (x, y, n) => { for (let i = 0; i < n; i++) parts.push({ x: x + rnd(-70, 70), y: y + rnd(-110, 60), vx: rnd(-4, 4), vy: rnd(-6, 1), t: 1, r: rnd(4, 8), c: pick(['#ffd23f', '#ffffff', '#9be36b']), glow: 1 }); };
+  const ask = () => { if (!alive || phase !== 'pick') return; if (!cards.length) { cards = shuffle(KINDS).map((kind, i) => ({ kind, x: XS[i], y: 300, sh: 0 })); cardIn = 0; sdWhoosh(); } talk(PLANT_KINDS[T[cur].kind][0]); };
+
+  function dig(t) {
+    t.dig++; adr.dig = 1; dirt(t.x, SY - 4, 9, 3, 9, 11); sdNoise(0.18, 520, 0.8, 0.18, 'lowpass', 160); tone(96 + t.dig * 14, 0.14, 'sine', 0.14);
+    if (t.dig === 2 && cur === 0) talk('an_pdeep');
+    if (t.dig < DIG) return;
+    phase = 'pick'; tries = 0; cards = []; pop();
+    if (cur === 0) o.coachSay('Tap the tree Grandpa asks for!', 'n3_ppick').then(ask); else s.later(ask, 350);
+  }
+  function choose(c) {
+    const t = T[cur], K = PLANT_KINDS[t.kind];
+    if (c.kind !== t.kind) {
+      c.sh = 1; boop(); tries++;
+      talk('an_pno').then(() => { if (alive && phase === 'pick') talk(K[0]); });
+      return;
+    }
+    phase = 'plant'; sdCoin(); fly = { kind: c.kind, x0: c.x, y0: c.y + 104, t: 0 }; cards = cards.filter(k => k !== c);
+    o.banner(K[1], K[2], 'gold', 1300);
+  }
+  function planted(t) {
+    fly = null; t.sap = 1; cards = []; sdThump(); dirt(t.x, SY, 6, -5, 5, 7);
+    phase = 'fill'; const first = cur === 0;
+    talk('an_psoil').then(() => { if (alive && first && phase === 'fill') o.coachSay('Tap the soil to fill the hole!', 'n3_pfill'); });
+  }
+  function fill(t) {
+    t.fill++; adr.dig = 1; dirt(t.x + 108, SY - 6, 8, -9, -3, 9); sdNoise(0.2, 700, 0.8, 0.16, 'lowpass', 220); tone(150 + t.fill * 20, 0.12, 'sine', 0.12);
+    if (t.fill < FILL) return;
+    phase = 'water'; pop(); const first = cur === 0;
+    talk('an_pwater').then(() => { if (alive && first && phase === 'water') o.coachSay('Tap the watering can!', 'n3_pwater'); });
+  }
+  function pour(t) {
+    if (can.tilt > 0.45) return; // one pour at a time
+    t.water++; can.tilt = 1; sdNoise(0.55, 3200, 0.7, 0.07, 'highpass'); for (let i = 0; i < 4; i++) tone(rnd(900, 1500), 0.12, 'sine', 0.05, 0.1 + i * 0.09);
+    for (let i = 0; i < 14; i++) drops.push({ x: t.x - 42 + rnd(-8, 8), y: SY - 286 + rnd(-6, 6), vx: rnd(0.8, 2.4), vy: rnd(1, 3), d: i * 0.03 });
+    s.later(() => { if (alive) sparkle(t.x, SY - 150, 5); }, 380);
+    if (t.water < WATER) return;
+    phase = 'grow';
+    s.later(() => {
+      if (!alive) return; const K = PLANT_KINDS[t.kind], last = cur === T.length - 1;
+      t.grown = 1; t.pop = 1; sparkle(t.x, SY - 150, 26); sdTinkle(); chime(); sfx('sparkle'); confetti(14, [K[3], '⭐', '🌿']);
+      scT.textContent = `${cur + 1} / 3`; score.classList.remove('bump'); void score.offsetWidth; score.classList.add('bump'); s.star(cur + 1);
+      tell(last ? 'an_pdone' : cur ? 'an_pgrow2' : 'an_pgrow1').then(() => {
+        if (!alive) return;
+        if (last) { phase = 'end'; winStage('A little orchard!', null, 2800); return; }
+        cur++; phase = 'dig'; talk('an_pnext');
+      });
+    }, 750);
+  }
+  o.H.down = (x, y) => {
+    const t = T[cur]; if (!t) return;
+    const atSpot = Math.abs(x - t.x) < 170 && y > SY - 250;
+    if (phase === 'dig') { if (atSpot) dig(t); }
+    else if (phase === 'pick') {
+      const c = cards.find(k => Math.abs(x - k.x) < 96 && Math.abs(y - k.y) < 126);
+      if (c && cardIn > 0.6) choose(c); else if (x > DIDO_X - 110 && y > 340 && cards.length) talk(PLANT_KINDS[t.kind][0]); // tap Dido to hear it again
+    }
+    else if (phase === 'fill') { if (atSpot) fill(t); }
+    else if (phase === 'water') { if (Math.abs(x - t.x + 40) < 230 && y > SY - 420) pour(t); }
+  };
+
+  const soil = (x, y, rx, ry, c, a0 = 0, a1 = Math.PI * 2) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, a0, a1); g.fill(); };
+  const back = k => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function ring(x, y, rx, ry, now) { const p = 1 + Math.sin(now / 140) * 0.07; g.save(); g.strokeStyle = '#ffd23f'; g.lineWidth = 9; g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 8; g.beginPath(); g.ellipse(x, y, rx * p, ry * p, 0, 0, Math.PI * 2); g.stroke(); g.restore(); }
+  function pips(x, y, n, k) { for (let i = 0; i < n; i++) { g.beginPath(); g.arc(x + (i - (n - 1) / 2) * 30, y, 10, 0, Math.PI * 2); g.fillStyle = i < k ? '#ffd23f' : 'rgba(255,255,255,.75)'; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(60,35,20,.55)'; g.stroke(); } }
+
+  function drawSpot(t, i, now) {
+    const IM = o.IM;
+    t.hole += (Math.min(1, t.dig / DIG) - t.hole) * 0.25; t.mound += (t.fill / FILL - t.mound) * 0.2;
+    t.pile += (Math.min(1, t.dig / DIG) * (1 - t.fill / FILL) - t.pile) * 0.2; t.sc += ((1 + 0.1 * t.water) - t.sc) * 0.12;
+    if (t.grown) {
+      t.pop = Math.max(0, t.pop - 1 / 60 / 0.55); const k = 1 - t.pop;
+      g.fillStyle = 'rgba(40,20,10,.28)'; g.beginPath(); g.ellipse(t.x, SY + 24, 104, 20, 0, 0, Math.PI * 2); g.fill();
+      drawSpr(g, IM['l3_tree_' + t.kind], t.x, SY + 34, 292 * (0.35 + 0.65 * back(k)), Math.sin(now / 900 + i) * 0.012);
+      return;
+    }
+    const d = t.hole, rx = 26 + 56 * d, ry = 8 + 18 * d;
+    if (t.pile > 0.02) { const z = t.pile; soil(t.x + 112, SY + 14, 50 * z, 34 * z, '#7b4a2d', Math.PI, Math.PI * 2); soil(t.x + 100, SY + 8, 22 * z, 14 * z, '#8d5a36', Math.PI, Math.PI * 2); soil(t.x + 112, SY + 14, 50 * z, 8 * z, '#6a3e25'); }
+    if (d > 0.02) { soil(t.x, SY, rx + 12, ry + 7, '#7b4a2d'); soil(t.x, SY + 2, rx, ry, '#2e1a10'); soil(t.x, SY + 6, rx * 0.8, ry * 0.62, '#1f110a'); }
+    if (t.sap) {
+      g.save(); g.beginPath(); g.rect(0, 0, L3W, SY + 2); g.moveTo(t.x + rx, SY + 2); g.ellipse(t.x, SY + 2, rx, ry, 0, 0, Math.PI); g.clip();
+      drawSpr(g, IM['l3_sap_' + t.kind], t.x, SY + 40, SAP_H * t.sc, Math.sin(now / 500 + i) * 0.015 + can.tilt * 0.02 * (i === cur ? 1 : 0)); g.restore();
+    }
+    if (t.mound > 0.02) { const m = t.mound; soil(t.x, SY + 3, (rx + 4) * Math.min(1, m * 1.3), ry + 2, '#6a3e25'); soil(t.x, SY + 5, (rx + 14) * (0.5 + 0.5 * m), 30 * m, '#7b4a2d', Math.PI, Math.PI * 2); soil(t.x - 16, SY - 2, 26 * m, 13 * m, '#8d5a36', Math.PI, Math.PI * 2); soil(t.x, SY + 5, (rx + 14) * (0.5 + 0.5 * m), 9 * m, '#6a3e25'); }
+  }
+  function draw(now) {
+    if (!alive) return; const dt = 1 / 60, IM = o.IM, t = T[cur];
+    g.clearRect(0, 0, L3W, L3H); if (o.bg.naturalWidth) g.drawImage(o.bg, 0, 0, L3W, L3H);
+    T.forEach((q, i) => drawSpot(q, i, now));
+    // where to tap next
+    if (t && phase === 'dig') { ring(t.x, SY + 2, 104, 40, now); pips(t.x, SY + 78, DIG, t.dig); }
+    if (t && phase === 'fill') { ring(t.x + 20, SY + 2, 150, 46, now); pips(t.x, SY + 78, FILL, t.fill); }
+    // Adrian kneels by the hole he is working on (the spade tip is the pivot)
+    adr.x += (XS[cur] - adr.x) * 0.08; adr.dig = Math.max(0, adr.dig - dt / 0.3);
+    const sw = Math.sin(adr.dig * Math.PI);
+    g.fillStyle = 'rgba(40,20,10,.25)'; g.beginPath(); g.ellipse(adr.x - 108, SY + 26, 70, 13, 0, 0, Math.PI * 2); g.fill();
+    drawSpr(g, IM.l3_adrdig, adr.x - 92, SY + 26 - sw * 16, 218, -sw * 0.16, 0.56, 0.99);
+    // Dido with his spade
+    dido = Math.max(0, dido - dt / 0.5);
+    g.fillStyle = 'rgba(0,40,0,.25)'; g.beginPath(); g.ellipse(DIDO_X, 744, 96, 16, 0, 0, Math.PI * 2); g.fill();
+    drawSpr(g, IM.p_andrii_spade, DIDO_X, 748 - Math.sin(dido * Math.PI) * 14, 392, Math.sin(now / 700) * 0.01);
+    // watering can + water
+    can.show += ((phase === 'water' || (phase === 'grow' && t && !t.grown) ? 1 : 0) - can.show) * 0.18; can.tilt = Math.max(0, can.tilt - dt / 0.85);
+    if (t && can.show > 0.03) {
+      const cx = t.x - 118, cy = SY - 312 + Math.sin(now / 300) * 6 + (1 - can.show) * -60, tilt = Math.min(1, can.tilt * 2.2) * Math.min(1, (1 - can.tilt) * 6 + 0.2);
+      g.save(); g.globalAlpha = can.show; const halo = g.createRadialGradient(cx, cy, 20, cx, cy, 118); halo.addColorStop(0, 'rgba(255,255,255,.85)'); halo.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, 118, 0, Math.PI * 2); g.fill();
+      drawSpr(g, IM.wcan, cx, cy, 128, 0.12 + tilt * 0.5, 0.5, 0.5); g.restore();
+      if (phase === 'water' && can.tilt < 0.05) { ring(cx, cy, 92, 82, now); pips(t.x, SY + 78, WATER, t.water); }
+    }
+    drops = drops.filter(p => p.y < SY - 6); drops.forEach(p => { if ((p.d -= dt) > 0) return; p.x += p.vx; p.y += p.vy; p.vy += 0.55; g.fillStyle = 'rgba(120,200,255,.92)'; g.beginPath(); g.ellipse(p.x, p.y, 5, 9, -0.2, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(p.x - 1.5, p.y - 3, 1.8, 0, Math.PI * 2); g.fill(); });
+    // the three saplings to choose from
+    if (cards.length) {
+      cardIn = Math.min(1, cardIn + dt / 0.35); const e = back(cardIn);
+      cards.forEach((c, i) => {
+        c.sh = Math.max(0, c.sh - dt / 0.45); const bob = Math.sin(now / 420 + i * 1.7) * 6, x = c.x + Math.sin(c.sh * Math.PI * 5) * 14 * c.sh, y = c.y + bob + (1 - e) * -40;
+        g.save(); g.globalAlpha = Math.min(1, cardIn * 1.6); g.translate(x, y); g.scale(0.88 * (0.6 + 0.4 * e), 0.88 * (0.6 + 0.4 * e));
+        g.shadowColor = 'rgba(30,60,20,.35)'; g.shadowBlur = 18; g.shadowOffsetY = 8; g.fillStyle = '#fffdf6'; rr(-96, -132, 192, 264, 30); g.fill();
+        g.shadowColor = 'transparent'; g.lineWidth = 7; g.strokeStyle = tries >= 2 && t && c.kind === t.kind ? '#ffd23f' : c.sh > 0 ? '#e8423a' : '#bfe3a8'; g.stroke();
+        if (tries >= 2 && t && c.kind === t.kind) { g.globalAlpha = 0.5 + 0.5 * Math.sin(now / 130); g.lineWidth = 12; g.strokeStyle = '#ffd23f'; rr(-106, -142, 212, 284, 36); g.stroke(); g.globalAlpha = 1; }
+        drawSpr(g, IM['l3_sap_' + c.kind], 0, 118, 232); g.restore();
+      });
+    }
+    if (fly) {
+      const f = fly, q = T[cur]; f.t = Math.min(1, f.t + dt / 0.6); const e = ease(f.t);
+      drawSpr(g, IM['l3_sap_' + f.kind], f.x0 + (q.x - f.x0) * e, f.y0 + (SY + 40 - f.y0) * e - Math.sin(f.t * Math.PI) * 70, 204 + (SAP_H - 204) * e, Math.sin(f.t * Math.PI) * -0.12);
+      if (f.t >= 1) planted(q);
+    }
+    parts = parts.filter(p => (p.t -= dt * (p.glow ? 1.3 : 1.7)) > 0); parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += p.glow ? 0.2 : 0.7; g.globalAlpha = Math.min(1, p.t * 1.6); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r * (p.glow ? p.t : 1), 0, Math.PI * 2); g.fill(); }); g.globalAlpha = 1;
+    raf = requestAnimationFrame(draw);
+  }
+  o.load(['l3_sap_apple', 'l3_sap_cherry', 'l3_sap_pear', 'l3_tree_apple', 'l3_tree_cherry', 'l3_tree_pear', 'p_andrii_spade', 'l3_adrdig', 'wcan']).then(() => {
+    if (!alive) return; raf = requestAnimationFrame(draw);
+    tell('an_phi').then(() => { if (!alive) return; phase = 'dig'; return o.coachSay('Tap the ground to dig a hole!', 'n3_pdig'); }).then(() => { if (alive && phase === 'dig' && cur === 0 && T[0].dig < 2) talk('an_pdig'); });
+  });
+}
+
 /* ---------- 🚩 Gjyshi Edi: flag memory, names in Albanian ---------- */
 const L3FLAGS = [['al', 'ed_al', 'Shqipëria', 'Albania'], ['ua', 'ed_ua', 'Ukraina', 'Ukraine'], ['us', 'ed_us', 'Amerika', 'America'], ['it', 'ed_it', 'Italia', 'Italy'], ['gr', 'ed_gr', 'Greqia', 'Greece'], ['de', 'ed_de', 'Gjermania', 'Germany'], ['fr', 'ed_fr', 'Franca', 'France']];
 function stFlagMem() {
@@ -4533,7 +4721,7 @@ function stPaintUk() {
   gsay(s, 'ok_paint').then(() => stillOn(s) && say('n3_paint')).then(() => { if (!stillOn(s)) return; lock = false; ask(); });
 }
 
-const STAGE_GAMES = { paint3: stPaintUk, abc: stAbc, baklava: stBaklava, soccer: stSoccer, swing: stSwing, flagmem: stFlagMem, table: stTable, stadium: stStadium, snowday: stSnowDay, sopilka: stSopilka, snowman: stSnowman, paint: stPaint, mix: stMix, tetris: stTetris, snake: stSnake, calm: stCalm, water: stWater, flags: stFlags, recycle: stRecycle, socks: stSocks, add: stAdd, stack: stStack, decorate: stDecorate, readpic: stBuild, cook2: () => stCook(true), 'lesson:sq': () => stLesson('sq'), 'scrub:window': () => stScrub('window'), 'scrub:snow': () => stScrub('snow'), piano: stPiano, 'scrub:rug': () => stScrub('rug'), 'scrub:plate': () => stScrub('plate'), 'scrub:leaves': () => stScrub('leaves'), sort: stSort, count: stCount, 'lesson:uk': () => stLesson('uk'), read: stFinish, catplay: stCat, peek: stPeek, moves: stMoves, cook: stCook, teeth: stTeeth };
+const STAGE_GAMES = { paint3: stPaintUk, abc: stAbc, baklava: stBaklava, soccer: stSoccer, swing: stSwing, plant: stPlant, flagmem: stFlagMem, table: stTable, stadium: stStadium, snowday: stSnowDay, sopilka: stSopilka, snowman: stSnowman, paint: stPaint, mix: stMix, tetris: stTetris, snake: stSnake, calm: stCalm, water: stWater, flags: stFlags, recycle: stRecycle, socks: stSocks, add: stAdd, stack: stStack, decorate: stDecorate, readpic: stBuild, cook2: () => stCook(true), 'lesson:sq': () => stLesson('sq'), 'scrub:window': () => stScrub('window'), 'scrub:snow': () => stScrub('snow'), piano: stPiano, 'scrub:rug': () => stScrub('rug'), 'scrub:plate': () => stScrub('plate'), 'scrub:leaves': () => stScrub('leaves'), sort: stSort, count: stCount, 'lesson:uk': () => stLesson('uk'), read: stFinish, catplay: stCat, peek: stPeek, moves: stMoves, cook: stCook, teeth: stTeeth };
 
 /* ---------------- input: tap to walk, drag to orbit/tilt, pinch to zoom ---------------- */
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
