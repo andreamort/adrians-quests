@@ -1273,6 +1273,14 @@ img.silver{filter:grayscale(1) brightness(1.15) contrast(1.05)}
 .pk.w.hint{background:linear-gradient(#fff 30%,color-mix(in srgb,var(--kc) 60%,#fff))!important;box-shadow:inset 0 -9px 0 var(--kc),0 0 24px var(--kc)!important;animation:pnhint 1s ease-in-out infinite}
 .pk.b.hint{background:linear-gradient(90deg,#000,var(--kc) 45%,#000)!important;box-shadow:0 0 0 3px #fff,0 0 20px var(--kc)!important}
 @keyframes pnhint{50%{filter:brightness(1.12)}}
+
+/* intro trailer */
+#intro{position:fixed;inset:0;z-index:9999;background:#000;display:none;align-items:center;justify-content:center}
+#intro.on{display:flex}
+#intro video{width:100%;height:100%;object-fit:cover;background:#000}
+#introSkip{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));font:800 20px/1 "Baloo 2",sans-serif;color:#fff;background:rgba(0,0,0,.45);border:3px solid rgba(255,255,255,.85);border-radius:999px;padding:10px 20px 8px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .4s}
+#intro.on #introSkip{opacity:1}
+#introSkip:active{transform:scale(.95)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -1315,6 +1323,7 @@ img.silver{filter:grayscale(1) brightness(1.15) contrast(1.05)}
 <div id="confetti"></div>
 <div id="mini"><div class="card" id="card"></div></div>
 
+<div id="intro"><video id="introVid" playsinline preload="none" poster="video/intro_poster.jpg"></video><button id="introSkip">Skip ▸</button></div>
 <div class="screen on" id="title">
   <div class="bg"></div><div class="fade"></div><div id="floaties"></div>
   <div class="head">

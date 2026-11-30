@@ -1623,6 +1623,18 @@ async function bedtime(q) {
 }
 
 /* ---------------- screens: good night -> celebration -> next level ---------------- */
+/* ---------------- intro trailer: plays every time Play is pressed (Skip button) ---------------- */
+function introSrc() { const r = innerWidth / innerHeight; return 'video/' + (r < 0.85 ? 'intro_tall' : r < 1.5 ? 'intro_ipad' : 'intro_wide') + '.mp4'; }
+function playIntro(done) {
+  const box = $('intro'), v = $('introVid'); let over = false;
+  const finish = () => { if (over) return; over = true; v.pause(); box.classList.remove('on'); v.removeAttribute('src'); v.load(); done(); };
+  hush(); music(null);
+  v.src = introSrc(); v.currentTime = 0; v.muted = false;
+  v.volume = Math.min(1, Math.max(0.15, (S.vol.music + S.vol.voice) / 200));
+  box.classList.add('on');
+  v.onended = finish; v.onerror = finish; $('introSkip').onclick = e => { e.stopPropagation(); finish(); };
+  v.play().catch(() => { v.muted = true; v.play().catch(finish); });
+}
 function showScreen(id, on = true) { $(id).classList.toggle('on', on); }
 function goodNight() {
   music(null); showScreen('night');
@@ -5209,9 +5221,10 @@ const PROPS = ['piano', 'rockinghorse', 'easel', 'sofa', 'boucle', 'teddy', 'fig
   renderer.setAnimationLoop(loop);
   ['adrian_home', 'adrian_outdoor', 'adrian_pj'].forEach(k => {});
   $('loadbar').style.display = 'none'; $('play').style.display = ''; $('tSettings').style.display = ''; updatePlayLabel();
-  $('play').onclick = () => {
-    ac(); unlockMusic(); preloadAudio(); showScreen('title', false); zoneMusic(zone.id);
+  const enterGame = () => {
+    showScreen('title', false); zoneMusic(zone.id);
     if (!started) { started = true; greet(); $('hint').style.opacity = 1; setTimeout(hideHint, 7000); }
   };
+  $('play').onclick = () => { ac(); unlockMusic(); preloadAudio(); playIntro(enterGame); };
   window.__game = { rinfo: () => { const i = renderer.info; return { calls: i.render.calls, tris: i.render.triangles, geos: i.memory.geometries, tex: i.memory.textures, programs: i.programs.length }; }, sceneStats: () => { let meshes = 0, skinned = 0, verts = 0; scene.traverse(o => { if (o.isMesh) { meshes++; if (o.isSkinnedMesh) skinned++; verts += o.geometry.attributes.position?.count || 0; } }); return { meshes, skinned, verts }; }, cheat: () => { if (ST) stopStage(); finishCard(true); }, get activeQ() { return activeQ; }, findPath, cellOf, nearestFree, W, S, zones, get zone() { return zone; }, player, npcs, QUESTS: () => QUESTS, arriveStep, switchZone, runMini, rebuildWorld, setBike, cam, say, music, act, startQuest, levelComplete, goodNight, startRace, get RACE() { return RACE; }, loadBuf, get zoom() { return zoom; }, set zoom(v) { zoom = v; } };
 })();
