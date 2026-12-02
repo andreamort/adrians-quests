@@ -1268,6 +1268,10 @@ function questsL2(s) {
 // level 3: Mama, Tato, Sofiya and Giorgio are out — the four grandparents babysit
 function questsL3() {
   return [
+    // the cousins come first so the newest games are at the top of the quest menu
+    { id: 'colorlab', icon: '🎨', t: "Daniela's color lab", who: 'daniela', vo: 'q3_color', r: 'star', steps: [{ npc: 'daniela', mini: 'colorlab' }] },
+    { id: 'train', icon: '⚽', t: 'Soccer training with Aert', who: 'aert', vo: 'q3_train', r: 'star', steps: [{ npc: 'aert', mini: 'train' }] },
+    { id: 'space', icon: '🚀', t: 'Space game with Eraldi', who: 'eraldi', vo: 'q3_space', r: 'star', steps: [{ npc: 'eraldi', mini: 'space' }] },
     { id: 'abc', icon: '📖', t: 'Read to Ethan with Grandma', who: 'oksana', vo: 'q3_abc', r: 'heart', steps: [{ npc: 'oksana', mini: 'abc' }] },
     { id: 'paint3', icon: '🎨', t: 'Paint with Grandma Oksana', who: 'oksana', vo: 'q3_paint', r: 'star', steps: [{ npc: 'oksana', mini: 'paint3' }] },
     { id: 'bak', icon: '🍯', t: 'Make baklava with Grandma Luli', who: 'luli', vo: 'q3_bak', r: 'star', steps: [{ npc: 'luli', mini: 'baklava' }] },
@@ -1275,9 +1279,6 @@ function questsL3() {
     { id: 'flags3', icon: '🚩', t: 'Flag memory with Grandpa Edi', who: 'edi', vo: 'q3_flags', r: 'star', steps: [{ npc: 'edi', mini: 'flagmem' }] },
     { id: 'swing', icon: '🌳', t: "Try Grandpa's new swing", who: 'andrii', vo: 'q3_swing', r: 'heart', steps: [{ zone: 'backyard', at: 'swing3', mini: 'swing' }] },
     { id: 'plant', icon: '🌱', t: 'Plant trees with Grandpa Andrii', who: 'andrii', vo: 'q3_plant', r: 'star', steps: [{ zone: 'backyard', at: 'plant3', mini: 'plant' }] },
-    { id: 'colorlab', icon: '🎨', t: "Daniela's color lab", who: 'daniela', vo: 'q3_color', r: 'star', steps: [{ npc: 'daniela', mini: 'colorlab' }] },
-    { id: 'train', icon: '⚽', t: 'Soccer training with Aert', who: 'aert', vo: 'q3_train', r: 'star', steps: [{ npc: 'aert', mini: 'train' }] },
-    { id: 'space', icon: '🚀', t: 'Space game with Eraldi', who: 'eraldi', vo: 'q3_space', r: 'star', steps: [{ npc: 'eraldi', mini: 'space' }] },
     { id: 'cat', icon: '🐱', t: 'Feed Vincent', vo: 'q_cat', r: 'heart', steps: [{ zone: 'floor1', at: 'catfood', pick: '🐟', say: 'Got the cat food!', vo: 'n_food' }, { npc: 'vincent', give: true, say: 'Meow! Thank you!', sfx: 'meow' }] },
     { id: 'plants', icon: '🪴', t: "Water Mama's plants", vo: 'q2_plants', r: 'heart', steps: [{ zone: 'floor1', at: 'plants', mini: 'water' }] },
     { id: 'tetris', icon: '🧸', t: 'Tidy the playroom', vo: 'q2_tetris', r: 'star', steps: [{ zone: 'floor1', at: 'toys', mini: 'tetris' }] },
