@@ -1210,7 +1210,6 @@ function questsFor(level) {
   if (level >= 3) return questsL3();
   if (L2) return questsL2(s);
   const Q = [
-    { id: 'breaktime', icon: '🎮', t: 'Break time: play a video game', vo: 'q_break', r: 'star', steps: [{ zone: 'floor1', at: 'tv', mini: 'dragon' }] },
     { id: 'piano', icon: '🎹', t: 'Piano with Giorgio', who: 'giorgio', vo: 'q_piano', r: 'star', steps: [{ npc: 'giorgio', mini: 'piano' }] },
     { id: 'trash', icon: '🗑️', t: 'Pick up the trash', vo: 'q_trash', r: 'star', steps: [{ zone: 'floor1', collect: { icon: pick(['🧃', '🍌', '📄']), pts: [[23, 16], [30, 18.4], [45, 22.5], [35, 24], [26, 13], [12, 11]] } }, { zone: 'floor1', at: 'bin', say: 'In the bin!', vo: 'n_bin' }] },
     { id: 'cat', icon: '🐱', t: 'Feed Vincent', vo: 'q_cat', r: 'heart', steps: [{ zone: 'floor1', at: 'catfood', pick: '🐟', say: 'Got the cat food!', vo: 'n_food' }, { npc: 'vincent', give: true, say: 'Meow! Thank you!', sfx: 'meow' }] },
@@ -1223,6 +1222,7 @@ function questsFor(level) {
     L2 ? { id: 'alb', icon: '🇦🇱', t: 'Albanian with Tato', who: 'dad', vo: 'q_alb', r: 'star', steps: [{ npc: 'dad', mini: 'lesson:sq' }] }
        : { id: 'ukr', icon: '🇺🇦', t: 'Ukrainian with Aunt Sofiya', who: 'sofiya', vo: 'q_ukr', r: 'star', steps: [{ npc: 'sofiya', mini: 'lesson:uk' }] },
     { id: 'reading', icon: '📚', t: 'Reading time', who: 'mama', vo: 'q_reading', r: 'star', steps: [{ zone: 'floor2', at: 'books', mini: L2 ? 'readpic' : 'read' }] },
+    { id: 'breaktime', icon: '🎮', t: 'Break time: play a video game', vo: 'q_break', r: 'star', steps: [{ zone: 'floor1', at: 'tv', mini: 'dragon' }] },
     { id: 'vplay', icon: '🧶', t: 'Play with Vincent', vo: 'q_vplay', r: 'heart', steps: [{ npc: 'vincent', mini: 'catplay' }] },
     { id: 'peek', icon: '🙈', t: 'Peekaboo with Ethan', vo: 'q_peek', r: 'heart', steps: [{ npc: 'ethan', mini: 'peek' }] },
     { id: 'yard', icon: s === 1 ? '❄️' : s === 0 ? '🍂' : '🌷', t: s === 1 ? 'Snow Day Cup with Tato' : s === 0 ? 'Rake leaves with Tato' : 'Water the garden', who: 'dad', vo: s === 1 ? 'q_snowday' : s === 0 ? 'q_leaves' : 'q_water', r: 'heart', steps: [{ npc: 'dad', mini: s === 1 ? 'snowday' : s === 0 ? 'scrub:leaves' : 'scrub:water' }] },
