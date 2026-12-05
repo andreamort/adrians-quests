@@ -2186,6 +2186,7 @@ const PN_SONGS = [
   { id: 'mary', name: 'Mary Had a Little Lamb', lvl: 1, notes: [[64, 1.5], [62, .5], [60, 1], [62, 1], [64, 1], [64, 1], [64, 2], [62, 1], [62, 1], [62, 2], [64, 1], [67, 1], [67, 2], [64, 1.5], [62, .5], [60, 1], [62, 1], [64, 1], [64, 1], [64, 1], [64, 1], [62, 1], [62, 1], [64, 1], [62, 1], [60, 4]] },
   { id: 'twinkle', name: 'Twinkle, Twinkle', lvl: 2, notes: [[60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2], [67, 1], [67, 1], [65, 1], [65, 1], [64, 1], [64, 1], [62, 2], [67, 1], [67, 1], [65, 1], [65, 1], [64, 1], [64, 1], [62, 2], [60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2]] },
   { id: 'ode', name: 'Ode to Joy', lvl: 2, notes: [[64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 1], [60, 1], [62, 1], [64, 1], [64, 1.5], [62, .5], [62, 2], [64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 1], [60, 1], [62, 1], [64, 1], [62, 1.5], [60, .5], [60, 2]] },
+  { id: 'rusha', name: 'Rush A ⚡', icon: '⚡', lvl: 1, beat: 300, turbo: true, notes: [[67, .5], [67, .5], [67, .5], [67, .5], [67, .5], [67, .5], [67, .5], [67, .5], [69, .5], [67, .5], [65, .5], [64, .5], [62, 1], [60, 1], [64, .5], [64, .5], [64, .5], [64, .5], [64, .5], [64, .5], [64, .5], [64, .5], [65, .5], [64, .5], [62, .5], [60, .5], [62, 2], [67, .5], [67, .5], [67, .5], [67, .5], [67, .5], [67, .5], [67, .5], [67, .5], [69, .5], [67, .5], [65, .5], [64, .5], [62, 1], [64, 1], [60, .5], [64, .5], [67, .5], [69, .5], [67, 1], [60, 2]] }, // original "Rush E"-style speed song for Adrian
   { id: 'jingle', name: 'Jingle Bells', lvl: 2, notes: [[64, 1], [64, 1], [64, 2], [64, 1], [64, 1], [64, 2], [64, 1], [67, 1], [60, 1.5], [62, .5], [64, 4], [65, 1], [65, 1], [65, 1.5], [65, .5], [65, 1], [64, 1], [64, 1], [64, .5], [64, .5], [64, 1], [62, 1], [62, 1], [64, 1], [62, 2], [67, 2]] },
 ];
 let PN_BUF = null, PN_BUF_P = null;
@@ -2343,7 +2344,7 @@ function stPiano() {
   function songPicker() {
     hub.innerHTML = ''; hub.classList.add('on'); mk('b', 'pn2-htitle', hub, 'Pick a song');
     const row = mk('div', 'pn2-cards', hub);
-    PN_SONGS.filter(x => x.lvl <= (L1 ? 1 : 2)).forEach(sg => { const c = mk('button', 'pn2-card song', row); mk('i', '', c, '🎵'); mk('b', '', c, sg.name); c.onclick = () => { hub.classList.remove('on'); playSong(sg); }; });
+    PN_SONGS.filter(x => x.lvl <= (L1 ? 1 : 2)).forEach(sg => { const c = mk('button', 'pn2-card song', row); mk('i', '', c, sg.icon || '🎵'); mk('b', '', c, sg.name); c.onclick = () => { hub.classList.remove('on'); playSong(sg); }; });
   }
   async function playSong(sg) {
     setLabels(L1); const N = sg.notes, SP = 78; let i = 0;
@@ -2355,11 +2356,14 @@ function stPiano() {
     };
     draw(); await nar('pn_song'); if (!lessonOn) return;
     await new Promise(res => { onKey = m => { if (m === N[i][0]) { i++; draw(); if (i === Math.floor(N.length / 2)) { gtalk('Nice fingers!'); say('g_fingers'); } if (i === N.length) { onKey = null; res(); } } else glow(m, 'bad', 350); }; });
-    if (!lessonOn) return; clearGlow(); await nar('pn_listen'); if (!lessonOn) return;
+    if (!lessonOn) return; clearGlow();
+    if (sg.turbo) { gtalk('Now TURBO speed! Listen how fast your song can go!'); confetti(10, ['⚡', '🎵', '🔥']); await wait(1600); }
+    else await nar('pn_listen');
+    if (!lessonOn) return;
     // play it back at a real tempo, cursor moving along
-    let t = 300; const beat = 520; i = 0; draw();
+    let t = 300; const beat = sg.beat || 520; i = 0; draw();
     N.forEach(([m, b], j) => { s.later(() => { if (!lessonOn) return; i = j; draw(); press(m, false); }, t); t += b * beat; });
-    await wait(t + 400); if (!lessonOn) return; i = N.length; draw(); lessonDone('songs', 'What a beautiful song!', 'g_song');
+    await wait(t + 400); if (!lessonOn) return; i = N.length; draw(); lessonDone('songs', sg.turbo ? 'Wow, Adrian! Super fast fingers!' : 'What a beautiful song!', 'g_song');
   }
 
   /* ---- free play ---- */
