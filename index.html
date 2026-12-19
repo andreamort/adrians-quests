@@ -1283,6 +1283,7 @@ img.silver{filter:grayscale(1) brightness(1.15) contrast(1.05)}
 #introSkip:active{transform:scale(.95)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="family.css">
 </head>
 <body>
 <div id="world"></div>
@@ -1314,6 +1315,7 @@ img.silver{filter:grayscale(1) brightness(1.15) contrast(1.05)}
   <button class="gbtn round" id="cHome" aria-label="Reset view"><img src="art/spr/i_target.webp" alt=""></button>
 </div>
 <div class="hud" id="zonebar">
+  <button id="albumButton" class="gbtn white pill"><img src="art/spr/i_books.webp" alt="">Family time</button>
   <button class="gbtn green pill" id="bZone"><img id="zIc" src="art/spr/i_stairs.webp" alt=""><span id="zTx">Downstairs</span></button>
 </div>
 <div id="hint" style="opacity:0">Drag to look around · tap to walk</div>
@@ -1327,8 +1329,11 @@ img.silver{filter:grayscale(1) brightness(1.15) contrast(1.05)}
 <div class="screen on" id="title">
   <div class="bg"></div><div class="fade"></div><div id="floaties"></div>
   <div class="head">
+    <div class="title-art">
     <img class="logo" src="art/spr/logo.webp" alt="Adrian's Quests">
     <div class="badge" id="tBadge"><img id="tBadgeIc" src="art/spr/i_leaf.webp" alt=""><span id="tBadgeTx">Level 1</span></div>
+    </div>
+    <div class="sponsor"><span>Brought to you by</span><img src="art/whyo.png" alt="Whyo"></div>
   </div>
   <div class="menu">
     <div id="tStats"></div>
@@ -1348,8 +1353,10 @@ img.silver{filter:grayscale(1) brightness(1.15) contrast(1.05)}
     <div class="slider"><img src="art/spr/sparkle.webp" alt=""><label>Sounds</label><input type="range" min="0" max="100" id="vSfx"></div>
     <h3>Camera</h3>
     <p style="margin:0;font-weight:600">Drag with one finger to turn and tilt. Pinch or the magnifier to zoom. The cloud button looks up at the sky.</p>
+    <div class="grown"><button class="gbtn white pill" id="dayMode">Day length</button><button class="gbtn white pill" id="renderMode">Graphics</button></div>
     <h3>For grown-ups</h3>
     <div class="grown">
+      <button class="gbtn white pill" id="restore">Undo last reset or skip</button>
       <button class="gbtn white pill" id="gRestart">🔁 Restart level</button>
       <button class="gbtn white pill" id="gSkip">⏭️ Next level</button>
       <button class="gbtn white pill" id="gReset">🧹 Start over</button>
@@ -1362,7 +1369,7 @@ img.silver{filter:grayscale(1) brightness(1.15) contrast(1.05)}
 <div class="screen" id="night">
   <img class="moon" src="art/spr/i_moon.webp" alt=""><h2>Good night, Adrian!</h2>
   <p id="nightSub">You helped the whole family today.</p>
-  <button class="gbtn yellow big" id="wake"><img src="art/spr/sun.webp" alt="">Wake up!</button>
+  <div id="memories"></div><button class="gbtn yellow big" id="wake"><img src="art/spr/sun.webp" alt="">Wake up!</button>
 </div>
 
 <div class="screen" id="win">

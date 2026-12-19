@@ -1,0 +1,75 @@
+#albumButton{display:flex;align-items:center;gap:6px;margin:0 auto 9px;padding:5px 13px;min-height:42px;font-size:16px;pointer-events:auto}
+#albumButton img{width:26px;height:26px}
+#zonebar{display:flex;flex-direction:column;align-items:flex-end}
+#album{border:4px solid white;border-radius:32px;padding:22px;color:#26375d;background:linear-gradient(#ebfaff,#fff9ea);width:min(570px,94vw);max-height:89dvh;overflow:auto;margin:auto;box-shadow:0 18px 75px #13285950;text-align:center;font:700 17px/1.3 'Baloo 2',system-ui;touch-action:pan-y;overscroll-behavior:contain;pointer-events:auto}
+#album::backdrop{background:#16264b80;backdrop-filter:blur(4px)}
+#album h2{font:800 clamp(23px,3vw,32px)/1.12 'Baloo 2',system-ui;margin:5px 40px 10px;color:#283a6c;text-shadow:none}
+#album p{margin:10px auto 16px;max-width:42ch}
+#album .choices,#memories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(134px,100%),1fr));gap:10px}
+#album button,#memories button{font:800 16px/1.16 'Baloo 2',system-ui;white-space:normal;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#273765;background:white;border:2px solid #dbe5fa;box-shadow:0 4px #cbd7ee;border-radius:19px;padding:11px 6px;min-height:46px;gap:6px;touch-action:manipulation}
+#album button:hover,#album button:focus-visible,#memories button.selected{background:#fff4bd;border-color:#ffbb55}
+#album button:active{transform:translateY(3px);box-shadow:none}
+#album button.primary{background:#306ac8;color:white;border-color:#4389e6;box-shadow:0 4px #23559d}
+#album button.correct{background:#c7f6dc;border-color:#49af8f}
+#album button:disabled{opacity:.6}
+#album button.close{position:absolute;right:12px;top:12px;border-radius:50%;font-size:25px;width:40px;min-height:40px;padding:0}
+#album button img,#memories img{height:54px;width:54px;object-fit:contain;border-radius:14px}
+#album .portrait{border-radius:50%;height:78px;width:78px;object-fit:cover;border:4px solid white}
+#album .symbol{font-size:34px}
+#album .back{margin:15px auto 0;padding:8px 18px}
+#album .view{width:min(320px,70vw);aspect-ratio:1;margin:12px auto;border:10px solid #325383;box-shadow:0 0 0 5px #efbc60;border-radius:50%;background-size:850% auto;background-repeat:no-repeat}
+#album canvas{width:60%;border:9px solid #e7ac65;border-radius:12px;background:white}
+#album input{font:inherit;width:7ch;padding:8px;border:2px solid #a4beda;border-radius:12px;margin-bottom:14px}
+#memories{width:min(620px,92vw);display:flex;justify-content:center;margin:8px auto 15px}
+#memories button{flex:1;font-size:14px;max-width:168px}
+#night{overflow:auto;justify-content:safe center;padding:16px}
+#night .moon{max-height:12vh;object-fit:contain}
+#saveAlert{position:fixed;top:0;left:0;width:100%;background:#913a33;color:white;font:700 16px system-ui;text-align:center;z-index:99999;padding:7px}
+#settings .panel{max-height:93dvh;overflow-y:auto;touch-action:pan-y}
+#settings .grown{flex-wrap:wrap}
+@media(max-width:600px),(max-height:510px){#album{padding:15px}#album .choices{grid-template-columns:repeat(2,1fr)}#albumButton{font-size:13px;min-height:36px;padding:3px 7px}#memories button{font-size:12px}#night .moon{display:none}#memories img{width:38px;height:38px}}
+#album select{display:block;max-width:96%;margin:8px auto;padding:9px;border-radius:12px;border:2px solid #c1d4eb;background:white;color:#283a6c;font:inherit}
+#album .view{position:relative;overflow:hidden}
+#album .view button{position:absolute;left:23%;bottom:16%;border-radius:50%;width:72px;height:72px;background:#ffffffda;font-size:0}
+#albumButton.newStory:after{content:'★';color:#ff991c}
+#album button img.portrait,#memories button img{object-fit:cover}
+#settings #restore[hidden]{display:none}
+#album button canvas{max-width:125px}
+@media(max-width:480px){#zonebar{gap:3px}#albumButton{margin:0 0 4px auto}#album .choices button{min-height:48px}#memories{flex-wrap:wrap}#memories button{min-width:35%;padding:5px}#album .view{width:min(260px,62vw)}}
+#title .title-art{position:relative}
+#title .head{container-type:inline-size}
+#title .sponsor{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ width:76%;aspect-ratio:480/168;margin:4.2cqw auto 0;gap:1.25cqw;
+ background:url(art/whyo-cloud.svg) center/contain no-repeat;
+ color:#46547a;font:700 clamp(10px,2.65cqw,15px)/1.2 'Baloo 2',system-ui,sans-serif;
+ letter-spacing:.085em;text-transform:uppercase;white-space:nowrap;pointer-events:none
+}
+#title .sponsor img{display:block;width:37%;height:auto;filter:drop-shadow(0 3px 2px #47499226)}
+@media(orientation:landscape){
+ #title .head,#title .menu{left:4vw;width:min(40vw,65vh,600px)}
+ #title .menu{align-items:center;bottom:7vh;gap:1.5vh}
+ #title .row2{justify-content:center}
+ #title #tStats:empty{display:none}
+}
+@media(orientation:portrait){
+ /* The hat starts around 24% down the portrait illustration. */
+ #title .head{top:max(1.8vh,env(safe-area-inset-top));width:min(76vw,28vh,calc((23vh - env(safe-area-inset-top)) / .76))}
+ #title .logo{animation:none}
+ #title .badge{display:none}
+ #title .sponsor{margin:1cqw auto 0;width:72%;gap:.7cqw;font-size:clamp(9px,3.7cqw,15px);letter-spacing:.055em}
+ #title .sponsor img{width:40%}
+ #title #playTx[data-start-level="Level 1"]::after{content:attr(data-start-level);display:block;font-size:.48em;line-height:1.1;letter-spacing:.04em}
+ #title #playTx{line-height:1.05}
+ #title #play{font-size:clamp(20px,6vw,32px);min-height:min(9.5vh,80px);padding:6px 7vw 6px 5vw}
+ #title .menu{gap:clamp(10px,1.8vh,16px)}
+ #title #tStats:empty{display:none}
+ #title .menu{top:auto;bottom:4vh}
+ #title #tStats{margin-bottom:0}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #title .head,#title .menu{width:min(36vw,52vh)}
+ #title .menu{bottom:3vh}
+ #title .sponsor{width:92%;margin-top:13px;font-size:9px;letter-spacing:.035em}
+
+}
